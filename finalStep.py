@@ -818,6 +818,13 @@ vc.nc.commit_list(statements=[
     "MATCH (n:Cluster) WHERE EXISTS(n.uniqueFacets) AND NOT 'Cluster' IN n.uniqueFacets SET n.uniqueFacets= n.uniqueFacets + 'Cluster'",
     "MATCH (primary:Individual:Cluster)-[e:expresses]->(g:Gene:Class) SET g:hasScRNAseq",
     "MATCH (parent:Cell)<-[:SUBCLASSOF*]-(primary:Class)<-[:composed_primarily_of]-(c:Cluster)-[:has_source]->(ds:scRNAseq_DataSet) SET primary:hasScRNAseq SET parent:hasScRNAseq",
+    # Bulk RNA-seq of driver-sorted cells (vfb-EPseq-ontology): the Dataset carries
+    # BulkRNAseq_DataSet / hasBulkRNAseq from its file; label what its Samples reach, as
+    # for scRNAseq Clusters above: the genes they express, their driver (expression
+    # pattern) classes, and the FBbt types they are composed primarily of, with parent cells.
+    "MATCH (:BulkRNAseq_DataSet)<-[:has_source]-(s:Individual:Sample)-[:expresses]->(g:Gene:Class) WITH DISTINCT g SET g:hasBulkRNAseq",
+    "MATCH (:BulkRNAseq_DataSet)<-[:has_source]-(s:Individual:Sample)-[:INSTANCEOF]->(ep:Class:Expression_pattern) SET ep:hasBulkRNAseq",
+    "MATCH (parent:Cell)<-[:SUBCLASSOF*]-(primary:Class)<-[:composed_primarily_of]-(s:Individual:Sample)-[:has_source]->(ds:BulkRNAseq_DataSet) SET primary:hasBulkRNAseq SET parent:hasBulkRNAseq",
     """
     MATCH ()-[r:expresses]->()
     WHERE EXISTS(r.expression_level)
