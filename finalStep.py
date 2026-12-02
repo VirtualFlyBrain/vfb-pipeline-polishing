@@ -142,9 +142,13 @@ print('Run time: ', stop - start)
 
 # Fix for missing Expression Pattern Tags
 start = timeit.default_timer()
-print("Clean BLOCKED images removing anatomical ind and channel...")
+print("Fix for missing Expression Pattern Tags...")
 vc.nc.commit_list(statements=[
-    "MATCH (c:Class {short_form:'VFBext_0000010'})<-[:SUBCLASSOF|INSTANCEOF*]-(n) WHERE not n:Expression_pattern SET n:Expression_pattern;"
+    "MATCH (c:Class {short_form:'VFBext_0000010'})<-[:SUBCLASSOF|INSTANCEOF*]-(n) WHERE not n:Expression_pattern SET n:Expression_pattern;",
+    # Instances of expression pattern classes that the FlyBase expression import (loadpdb2m
+    # expression_runner) writes straight into pdb, after the OWL load has set node labels
+    # from inferred types: e.g. bulk RNA-seq Samples sorted by P{Rh3-GAL4} (vfb-EPseq-ontology).
+    "MATCH (n:Individual)-[:INSTANCEOF]->(:Class:Expression_pattern) WHERE NOT n:Expression_pattern SET n:Expression_pattern;"
 ])
 stop = timeit.default_timer()
 print('Run time: ', stop - start)
